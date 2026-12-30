@@ -10,13 +10,11 @@ import {
   CheckCircle2,
   FileSpreadsheet,
   Calculator,
-  ShieldCheck,
   Lock,
   GitCommit,
   Database,
   AlertCircle,
   Layers,
-  FileCheck2,
 } from "lucide-react";
 
 export const metadata: Metadata = buildMetadata({

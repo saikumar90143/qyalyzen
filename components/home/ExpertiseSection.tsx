@@ -64,7 +64,7 @@ export function ExpertiseSection() {
             </h2>
             <p style={{ fontSize: "var(--text-base)", color: "var(--color-body)", lineHeight: 1.7, marginBottom: "1rem" }}>
               The nature and extent of validation or qualification activities depends on the
-              equipment's intended use, its potential impact on product quality, the risk level
+              equipment&apos;s intended use, its potential impact on product quality, the risk level
               assigned, and the applicable regulatory or quality requirements of your organisation.
             </p>
             <p style={{ fontSize: "var(--text-base)", color: "var(--color-body)", lineHeight: 1.7, marginBottom: "1.5rem" }}>

@@ -1,42 +1,55 @@
 import { z } from "zod";
 
 // ---------------------------------------------------------------------------
+// Allowed Service Values (single source of truth for schemas & dropdowns)
+// ---------------------------------------------------------------------------
+export const QUOTE_SERVICES = [
+  "csv-plc-validation",
+  "excel-sheet-validation",
+  "equipment-qualification-support",
+  "artificial-intelligence",
+  "sales-services",
+  "other",
+] as const;
+
+export type QuoteService = (typeof QUOTE_SERVICES)[number];
+
+// ---------------------------------------------------------------------------
 // Quote Request Form Schema
 // ---------------------------------------------------------------------------
 export const quoteFormSchema = z.object({
   fullName: z
     .string()
+    .trim()
     .min(2, "Full name must be at least 2 characters")
     .max(100, "Full name is too long"),
   company: z
     .string()
+    .trim()
     .min(2, "Company name must be at least 2 characters")
     .max(150, "Company name is too long"),
   email: z
     .string()
+    .trim()
     .email("Please enter a valid business email address"),
   phone: z
     .string()
+    .trim()
     .min(7, "Please enter a valid phone number")
     .max(25, "Phone number is too long")
     .regex(
       /^[+\d\s\-().]+$/,
       "Phone number may only contain digits, spaces, +, -, (, )"
     ),
-  service: z.enum([
-    "csv-plc-validation",
-    "excel-sheet-validation",
-    "equipment-qualification-support",
-    "artificial-intelligence",
-    "sales-services",
-    "other",
-  ], { error: "Please select a service" }),
+  service: z.enum(QUOTE_SERVICES, { error: "Please select a service" }),
   equipmentSystem: z
     .string()
+    .trim()
     .max(200, "Description is too long")
     .optional(),
   projectDescription: z
     .string()
+    .trim()
     .min(10, "Please provide a brief project description")
     .max(2000, "Description is too long"),
   preferredContact: z.enum(["email", "phone", "either"], {

@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   quoteFormSchema,
   type QuoteFormData,
+  QUOTE_SERVICES,
   SERVICE_LABELS,
   CONTACT_METHOD_LABELS,
 } from "@/lib/schemas";
@@ -16,9 +17,7 @@ import {
   CheckCircle2,
   AlertCircle,
   ChevronDown,
-  ShieldCheck,
   Clock,
-  FileCheck,
   Lock,
 } from "lucide-react";
 
@@ -27,6 +26,8 @@ type SubmitState = "idle" | "loading" | "success" | "error";
 export function QuoteFormSection() {
   const [submitState, setSubmitState] = useState<SubmitState>("idle");
   const [submitError, setSubmitError] = useState<string>("");
+  const [referenceId, setReferenceId] = useState<string>("");
+  const [honeypot, setHoneypot] = useState<string>("");
 
   const {
     register,
@@ -51,12 +52,16 @@ export function QuoteFormSection() {
   const onSubmit = async (data: QuoteFormData) => {
     setSubmitState("loading");
     setSubmitError("");
+    setReferenceId("");
 
     try {
       const response = await fetch("/api/quote", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+          ...data,
+          qz_hp: honeypot,
+        }),
       });
 
       const json = await response.json().catch(() => ({}));
@@ -69,8 +74,12 @@ export function QuoteFormSection() {
         return;
       }
 
+      if (typeof json.referenceId === "string") {
+        setReferenceId(json.referenceId);
+      }
       setSubmitState("success");
       reset();
+      setHoneypot("");
     } catch {
       setSubmitError(
         "A network communication error occurred. Please check your connection or contact our team directly."
@@ -124,6 +133,8 @@ export function QuoteFormSection() {
 
             {submitState === "success" ? (
               <div
+                role="status"
+                aria-live="polite"
                 style={{
                   padding: "3.5rem 2rem",
                   textAlign: "center",
@@ -166,9 +177,27 @@ export function QuoteFormSection() {
                     lineHeight: 1.7,
                   }}
                 >
-                  Thank you for submitting your project specifications. A Qualyzen validation engineer will
-                  review your scope and follow up using your preferred communication channel.
+                  Thank you for submitting your project specifications. We have sent a confirmation email
+                  to your inbox and a Qualyzen validation engineer will follow up using your preferred
+                  communication channel.
                 </p>
+
+                {referenceId && (
+                  <div
+                    style={{
+                      display: "inline-block",
+                      background: "var(--color-bg-card)",
+                      border: "1px solid var(--color-border)",
+                      borderRadius: "var(--radius-md)",
+                      padding: "0.625rem 1.25rem",
+                      marginBottom: "1.5rem",
+                      fontSize: "var(--text-sm)",
+                      color: "var(--color-heading)",
+                    }}
+                  >
+                    Reference ID: <strong style={{ color: "var(--color-teal)" }}>{referenceId}</strong>
+                  </div>
+                )}
 
                 <div
                   style={{
@@ -183,16 +212,19 @@ export function QuoteFormSection() {
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "var(--color-teal)", fontWeight: 600, fontSize: "var(--text-xs)", marginBottom: "0.25rem" }}>
                     <Clock size={14} />
-                    <span>Estimated Response Time</span>
+                    <span>Next Steps</span>
                   </div>
                   <p style={{ fontSize: "var(--text-xs)", color: "var(--color-body)", margin: 0 }}>
-                    Our validation team typically delivers preliminary scoping feedback within <strong>24 to 48 business hours</strong>.
+                    Our validation team will review your project scope and follow up with clarification questions or a tailored proposal.
                   </p>
                 </div>
 
                 <button
                   type="button"
-                  onClick={() => setSubmitState("idle")}
+                  onClick={() => {
+                    setSubmitState("idle");
+                    setReferenceId("");
+                  }}
                   className="btn-primary"
                   style={{ margin: "0 auto" }}
                 >
@@ -201,6 +233,30 @@ export function QuoteFormSection() {
               </div>
             ) : (
               <form onSubmit={handleSubmit(onSubmit)} noValidate>
+                {/* Honeypot anti-spam field */}
+                <div
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    left: "-9999px",
+                    width: "1px",
+                    height: "1px",
+                    overflow: "hidden",
+                  }}
+                >
+                  <label htmlFor="quote-qz-hp">Leave this field empty</label>
+                  <input
+                    id="quote-qz-hp"
+                    type="text"
+                    name="qz_hp"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                    tabIndex={-1}
+                    autoComplete="new-password"
+                    data-lpignore="true"
+                    data-1p-ignore
+                  />
+                </div>
                 <div
                   style={{
                     display: "grid",
@@ -306,9 +362,9 @@ export function QuoteFormSection() {
                         {...register("service")}
                       >
                         <option value="">Select a validation service…</option>
-                        {Object.entries(SERVICE_LABELS).map(([key, label]) => (
+                        {QUOTE_SERVICES.map((key) => (
                           <option key={key} value={key}>
-                            {label}
+                            {SERVICE_LABELS[key]}
                           </option>
                         ))}
                       </select>
@@ -463,6 +519,7 @@ export function QuoteFormSection() {
                 {/* Submit Error */}
                 {submitState === "error" && (
                   <div
+                    role="alert"
                     style={{
                       display: "flex",
                       alignItems: "center",
@@ -639,12 +696,9 @@ export function QuoteFormSection() {
                   Standard Response SLA
                 </h4>
               </div>
-              <p style={{ fontSize: "var(--text-xs)", color: "var(--color-body)", lineHeight: 1.6, marginBottom: "0.5rem" }}>
-                <strong>Typical Response Time:</strong> Within 24 to 48 business hours during standard operating days.
+              <p style={{ fontSize: "var(--text-xs)", color: "var(--color-body)", lineHeight: 1.6, margin: 0 }}>
+                <strong>Scope Review:</strong> Our team reviews submitted enquiries during standard operating days and follows up to confirm details before issuing a quotation.
               </p>
-              <span style={{ fontSize: "11px", color: "var(--color-muted)", display: "block" }}>
-                [Placeholder — replace with client standard SLA]
-              </span>
             </div>
 
             {/* Confidentiality & NDA Card */}

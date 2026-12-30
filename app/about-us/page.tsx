@@ -15,10 +15,7 @@ import {
   FlaskConical,
   Bot,
   AlertCircle,
-  Building2,
   ArrowRight,
-  ClipboardList,
-  Sparkles,
 } from "lucide-react";
 
 export const metadata: Metadata = buildMetadata({

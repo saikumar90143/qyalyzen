@@ -23,7 +23,7 @@ export const SITE_CONFIG = {
 
   /** Contact details — replace all [PLACEHOLDER] values */
   contact: {
-    email: "qualyzen26@gmail.com", // [PLACEHOLDER]
+    email: "info@qualyzen.in",
     phone: "+91 9666656361", // [PLACEHOLDER]
     address: {
       line1: "8-133/3,P.No:74/p srinivas nagar", // [PLACEHOLDER]

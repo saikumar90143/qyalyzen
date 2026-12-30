@@ -8,14 +8,9 @@ import { FinalCta } from "@/components/home/FinalCta";
 import {
   ArrowRight,
   CheckCircle2,
-  Wrench,
-  Gauge,
-  Activity,
   AlertTriangle,
   FileCheck,
   ShieldCheck,
-  Layers,
-  Settings,
   Sparkles,
 } from "lucide-react";
 

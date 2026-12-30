@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Mail, Phone, MapPin, Clock, ArrowRight } from "lucide-react";
 import { Logo } from "@/components/shared/Logo";
@@ -12,12 +12,14 @@ import {
   LEGAL_LINKS,
 } from "@/lib/navigation";
 
-export function Footer() {
-  const [year, setYear] = useState<number>(2025);
+const emptySubscribe = () => () => {};
 
-  useEffect(() => {
-    setYear(new Date().getFullYear());
-  }, []);
+export function Footer() {
+  const year = useSyncExternalStore(
+    emptySubscribe,
+    () => new Date().getFullYear(),
+    () => 2026
+  );
 
   return (
     <footer

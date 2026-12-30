@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { buildMetadata, serviceJsonLd } from "@/lib/seo";
 import { PageHero } from "@/components/shared/PageHero";
 import { ServiceCard } from "@/components/shared/ServiceCard";
@@ -11,7 +10,6 @@ import {
   Table,
   FlaskConical,
   Bot,
-  ArrowRight,
   CheckCircle2,
   FileCheck,
   ShieldCheck,

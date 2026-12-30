@@ -18,9 +18,7 @@ import {
   UserCheck,
   CheckCircle2,
   Clock,
-  AlertCircle,
   Eye,
-  KeyRound,
 } from "lucide-react";
 
 export const metadata: Metadata = buildMetadata({
